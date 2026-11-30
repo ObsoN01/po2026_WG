@@ -33,7 +33,7 @@ Kategoria B: Tematy bardziej techniczne (sieci, systemy, niższy poziom)
 12) Rozproszony Czat Klient-Serwer: Komunikacja wielu klientów przez gniazda sieciowe, pokoje rozmów, obsługa rozłączeń i historii wiadomości.
 Hubert Czajkowski, Bartłomiej Kupiec 
 13) Symulator Sieci Komputerowej: Model węzłów i łączy, implementacja prostego algorytmu routingu (np. najkrótsza ścieżka) i wizualizacja przepływu pakietów.
-
+Szymon Maciaszek, Wit Dzikowski 
 14) Mini Baza Danych typu Key-Value Store: Przechowywanie danych klucz-wartość z indeksowaniem, zapisem trwałym do pliku (Write-Ahead Log) i prostym językiem zapytań.
 
 15) System Kolejkowania Zadań (Task Scheduler): Kolejka zadań z priorytetami, pula wątków roboczych (worker threads) i obsługa zależności między zadaniami.
@@ -75,7 +75,7 @@ Kategoria D: Systemy specjalistyczne i domenowe (Idealne na diagramy przypadków
 31) System Zarządzania Laboratorium Badawczym: Rezerwacja aparatury, próbki i ich cykl życia (pobranie -> analiza -> archiwizacja), harmonogram badań.
 
 32) System Obsługi Zgłoszeń Serwisowych (Helpdesk / Ticketing): Zgłoszenia z priorytetami i SLA, przypisywanie do zespołów, historia eskalacji.
-
+Daniel Florek, Bartosz Pomykała
 33) System Zarządzania Flotą Dronów Dostawczych: Planowanie tras, monitoring baterii, przydział przesyłek i obsługa awarii w locie. Julia Stępak, Małgorzata Grzesik
 
 34) System Ewidencji Sprzętu Wypożyczanego na Uczelni (np. sprzęt AV, laboratoryjny): Rezerwacje, stan techniczny, protokoły wydania/zwrotu i kary za zniszczenia.
@@ -86,7 +86,7 @@ Mateusz Szymkiewicz, Kamil Kwiatkowski
 Grzegorz Scencelewicz, Bartosz Gąsior
 37) System Zarządzania Cyfrowym Archiwum Dokumentów: Wersjonowanie dokumentów, uprawnienia dostępu na poziomie działów, wyszukiwanie pełnotekstowe metadanych.
 
-38) System Planowania Produkcji Filmowej (Call Sheet Manager): Harmonogram zdjęciowy, dostępność aktorów/ekipy, lokacje i zależności między scenami.
+38) System Planowania Produkcji Filmowej (Call Sheet Manager): Harmonogram zdjęciowy, dostępność aktorów/ekipy, lokacje i zależności między scenami. Katarzyna Ogiela, Natalia Hamerlik
 
 39) System Zarządzania Programem Lojalnościowym Wielopoziomowym: Naliczanie punktów z różnych źródeł, progi poziomów, wygasanie punktów i katalog nagród.
 Aleksandra Węgrzyn, Magdalena Kowalska
@@ -94,7 +94,7 @@ Aleksandra Węgrzyn, Magdalena Kowalska
 
 Kategoria E: Propozycje własne studentów.
 41 ) System Do obsługi systemu RPG : Graficzna karta dla gracza (profil gracza/użytkownika) , obliczenia statystyk, generator postaci automatyczny i manualny, oraz generacja obiektów interaktywnych (profil Mistrza gry/administratora)
-Wiktor Kasprzak, [miejsce wolne]
+Wiktor Kasprzak, Michał Lewiński
 (Miejsce na własne tematy - dopiszcie temat i swoje imiona i nazwiska poniżej, zgodnie z zasadami zapisu z README.md)
 
 System Zarządzania Operacjami Płytowymi Lotniska: Miłosz Klasa, Paweł Kulik
@@ -111,3 +111,6 @@ Komunikator tekstowy klient-serwer z szyfrowaniem wiadomości z wykorzystaniem R
 
 51) Anonimowy czat wykładowy - anonimowe zadawanie pytań wykładowcy, ankieta poziomu zrozumienia
 Kamil Gawęda, Jakub Czupryna
+
+52) Symulator Lotniska Kraków - Balice
+Wojciech Młynarczyk, Wojciech Trzyna
