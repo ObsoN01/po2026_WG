@@ -7,7 +7,8 @@ public class SkrzyniaBiegow extends Komponent {
     private double aktualnePrzelozenie;
     private double[] przelozenia;
 
-    public SkrzyniaBiegow(String producent, String model, double waga, double cena, int iloscBiegow, Sprzeglo sprzeglo, double[] przelozenia) {
+    public SkrzyniaBiegow(String producent, String model, double waga, double cena,
+                          int iloscBiegow, Sprzeglo sprzeglo, double[] przelozenia) {
         super(producent, model, waga, cena);
         this.iloscBiegow = iloscBiegow;
         this.sprzeglo = sprzeglo;
@@ -50,6 +51,13 @@ public class SkrzyniaBiegow extends Komponent {
     private void aktualizujPrzelozenie() {
         if (aktualnyBieg == 0) {
             this.aktualnePrzelozenie = 0.0;
+        } else if (przelozenia != null) {
+            int indeks = (aktualnyBieg == -1) ? 0 : aktualnyBieg;
+            if (indeks >= 0 && indeks < przelozenia.length) {
+                this.aktualnePrzelozenie = przelozenia[indeks];
+                return;
+            }
+            this.aktualnePrzelozenie = aktualnyBieg * 0.6;
         } else {
             this.aktualnePrzelozenie = aktualnyBieg * 0.6;
         }

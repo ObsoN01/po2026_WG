@@ -5,7 +5,7 @@ public class Silnik extends Komponent {
     private int minObroty;
     private int obroty;
 
-    public Silnik(String producent, String model,double waga, double cena, int maxObroty, int minObroty) {
+    public Silnik(String producent, String model, double waga, double cena, int maxObroty, int minObroty) {
         super(producent, model, waga, cena);
         this.maxObroty = maxObroty;
         this.minObroty = minObroty;
@@ -13,7 +13,7 @@ public class Silnik extends Komponent {
     }
 
     public void uruchom() {
-        this.obroty = 1000;
+        this.obroty = Math.max(1000, minObroty);
     }
 
     public void zatrzymaj() {
@@ -22,20 +22,24 @@ public class Silnik extends Komponent {
 
     public void zwiekszObroty(int wartosc) {
         if (obroty > 0) {
-            obroty = Math.min(obroty + wartosc, maxObroty);
+            obroty = Math.min(obroty + Math.abs(wartosc), maxObroty);
         } else {
             System.out.println("Nie można zwiększyć obrotów – silnik jest wyłączony.");
         }
     }
 
     public void zmniejszObroty(int wartosc) {
-        if (obroty > 800) {
-            obroty = Math.max(obroty - wartosc, minObroty);
+        if (obroty > minObroty) {
+            obroty = Math.max(obroty - Math.abs(wartosc), minObroty);
         }
     }
 
     public int getMaxObroty() {
         return maxObroty;
+    }
+
+    public int getMinObroty() {
+        return minObroty;
     }
 
     public int getObroty() {

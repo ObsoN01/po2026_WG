@@ -9,10 +9,26 @@ public class Pozycja {
         this.y = y;
     }
 
-    public void aktualizujPozycje(double deltaX, double deltaY) {
-        this.x += deltaX;
-        this.y += deltaY;
+
+
+    public void przemiesc(double dt, double v, Pozycja cel) {
+        if (cel == null || dt <= 0 || v <= 0) {
+            return;
+        }
+        double dx = cel.getX() - this.x;
+        double dy = cel.getY() - this.y;
+        double odleglosc = Math.sqrt(dx * dx + dy * dy);
+        double krok = v * dt;
+
+        if (krok >= odleglosc) {
+            this.x = cel.getX();
+            this.y = cel.getY();
+        } else {
+            this.x += krok * (dx / odleglosc);
+            this.y += krok * (dy / odleglosc);
+        }
     }
+
 
     public String getPozycja() {
         return "(" + x + ", " + y + ")";
