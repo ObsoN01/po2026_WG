@@ -1,38 +1,30 @@
 @startuml
 left to right direction
+title Symulator Toru Wyścigowego - Przypadki użycia
 
-' TODO: zastąpcie "Użytkownik" właściwą nazwą aktora (np. Klient, Pracownik,
-' Administrator...) i dodajcie kolejnych aktorów, jeśli ich macie więcej.
 actor "Użytkownik" as User
 
-package "Nazwa waszej aplikacji" {
-
-    ' TODO: to są tylko przykładowe, generyczne przypadki użycia.
-    ' Zastąpcie je / dopiszcie własne, dopasowane do waszego tematu projektu.
-    usecase "Zaloguj się" as UC_Login
-    usecase "Przeglądaj dane" as UC_Browse
-    usecase "Dodaj nowy element" as UC_Add
-    usecase "Edytuj istniejący element" as UC_Edit
-    usecase "Usuń element" as UC_Delete
-
-    User --> UC_Login
-    User --> UC_Browse
-    User --> UC_Add
-    User --> UC_Edit
-    User --> UC_Delete
-
-    ' Przykład relacji <<include>> — UC_Add zawsze wymaga bycia zalogowanym.
-    UC_Add .> UC_Login : <<include>>
-    UC_Edit .> UC_Login : <<include>>
-    UC_Delete .> UC_Login : <<include>>
+rectangle "Symulator Toru Wyścigowego" {
+  usecase "Konfiguracja toru i warunków pogodowych" as UC1
+  usecase "Dobór stawki i strategii pit-stopów" as UC2
+  usecase "Utworzenie własnej strategii pit-stopu" as UC3
+  usecase "Konfiguracja ustawień samochodu" as UC9
+  usecase "Uruchomienie symulacji pojedynczego wyścigu" as UC4
+  usecase "Śledzenie przebiegu okrążeń i zdarzeń" as UC5
+  usecase "Analiza klasyfikacji końcowej (z DNF)" as UC6
+  usecase "Predykcja wyników (symulacja Monte Carlo)" as UC7
+  usecase "Eksport raportu wyników do CSV/TXT" as UC8
 }
 
-' Wskazówki:
-' - left to right direction układa aktorów po lewej, przypadki po prawej
-'   (czytelniejsze przy więcej niż 1 aktorze).
-' - <<include>> = przypadek ZAWSZE wywołuje inny jako swoją część.
-' - <<extend>> = przypadek OPCJONALNIE rozszerza inny, tylko w pewnych warunkach.
-' - Grupujcie powiązane przypadki użycia w podpakiety (package "Nazwa grupy" { ... }),
-'   jeśli macie ich więcej niż 5-6 — tak jak w materiale z zajęć (system biblioteczny).
+User --> UC1
+User --> UC2
+User --> UC4
+User --> UC7
 
+UC2 <.. UC3 : <<extend>>
+UC2 <.. UC9 : <<extend>>
+UC4 ..> UC5 : <<include>>
+UC4 ..> UC6 : <<include>>
+UC7 ..> UC4 : <<include>>
+UC6 <.. UC8 : <<extend>>
 @enduml

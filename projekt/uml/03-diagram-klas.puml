@@ -1,0 +1,234 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Diagram klas - Symulator Toru Wyścigowego
+
+package "racesim.model" {
+  enum Weather {
+    DRY
+    LIGHT_RAIN
+    HEAVY_RAIN
+  }
+
+  enum TrackProfile {
+    HIGH_SPEED
+    BALANCED
+    TWISTY
+  }
+
+  enum TireCompound {
+    SOFT
+    MEDIUM
+    HARD
+    WET
+    - basePaceMultiplier: double
+    - baseWearPerLap: double
+    - rainTire: boolean
+  }
+
+  enum AeroLevel {
+    LOW
+    MEDIUM
+    HIGH
+  }
+
+  enum SuspensionSetup {
+    CONSERVATIVE
+    BALANCED
+    AGGRESSIVE
+  }
+
+  enum CarStatus {
+    RACING
+    FINISHED
+    DNF_FUEL
+    DNF_TIRE
+  }
+
+  class Track {
+    - name: String
+    - totalLaps: int
+    - baseLapTimeSec: double
+    - pitStopLossSec: double
+    - tireWearMultiplier: double
+    - fuelPerLapKg: double
+    - overtakingDifficulty: double
+    - trackProfile: TrackProfile
+    - weather: Weather
+  }
+
+  class Driver {
+    - name: String
+    - number: int
+    - skill: double
+    - tireManagement: double
+    - wetSkill: double
+    - consistency: double
+  }
+
+  class TireSet {
+    - compound: TireCompound
+    - wearPercent: double
+    + degrade(amount: double): void
+    + calculateTimePenalty(weather: Weather): double
+  }
+
+  class FuelTank {
+    - capacityKg: double
+    - currentKg: double
+    + consume(kg: double): void
+    + refuel(kg: double): void
+    + getWeightPenaltySec(): double
+  }
+
+  class CarSetup {
+    - aeroLevel: AeroLevel
+    - suspensionSetup: SuspensionSetup
+    - startingCompound: TireCompound
+    - startingFuelKg: double
+    + {static} defaultFor(track: Track): CarSetup
+  }
+
+  class Car {
+    - teamName: String
+    - performance: double
+    - tireSet: TireSet
+    - fuelTank: FuelTank
+    - setup: CarSetup
+    + driveLap(track: Track, driver: Driver, mode: DrivingMode): double
+    + performPitStop(compound: TireCompound, fuelKg: double): void
+  }
+}
+
+package "racesim.exception" {
+  class OutOfFuelException
+  class TireFailureException
+  class DataLoadException
+}
+
+package "racesim.strategy" {
+  enum DrivingMode {
+    PUSH
+    BALANCED
+    CONSERVE
+  }
+
+  class PitDecision <<record>> {
+    + shouldPit: boolean
+    + newCompound: TireCompound
+    + fuelToAddKg: double
+    + drivingMode: DrivingMode
+  }
+
+  interface PitStopStrategy {
+    + decide(entry: RaceEntry, track: Track, currentLap: int): PitDecision
+  }
+
+  class AggressiveStrategy
+  class ConservativeStrategy
+  class WeatherAdaptiveStrategy
+  class CustomPitStopStrategy
+}
+
+package "racesim.engine" {
+  class RaceConfig {
+    - track: Track
+    - weather: Weather
+    - drivers: List<Driver>
+    + assignStrategy(driverNumber: int, strategy: PitStopStrategy): void
+    + assignSetup(driverNumber: int, setup: CarSetup): void
+  }
+
+  class RaceEntry {
+    - driver: Driver
+    - car: Car
+    - strategy: PitStopStrategy
+    - status: CarStatus
+    - completedLaps: int
+    - totalTimeSec: double
+    - pitStopsCount: int
+    - dnfReason: String
+  }
+
+  class StandingsComparator
+  class RaceSimulator {
+    - track: Track
+    - entries: List<RaceEntry>
+    - listeners: List<RaceEventListener>
+    + startRace(): List<RaceEntry>
+  }
+
+  class RacePredictor {
+    + predict(config: RaceConfig, runs: int): List<PredictionResult>
+  }
+}
+
+package "racesim.event" {
+  interface RaceEventListener {
+    + onLapCompleted(entry: RaceEntry, lap: int, lapTime: double): void
+    + onPitStop(entry: RaceEntry, lap: int, compound: TireCompound): void
+    + onRetirement(entry: RaceEntry, lap: int, reason: String): void
+    + onRaceFinished(standings: List<RaceEntry>): void
+  }
+
+  class ConsoleRaceLogger
+  class RaceStatisticsCollector
+}
+
+package "racesim.io" {
+  class RaceDataLoader {
+    + loadTracks(path: String): List<Track>
+    + loadDrivers(path: String): List<Driver>
+  }
+
+  class ReportExporter {
+    + exportToCsv(standings: List<RaceEntry>, filePath: String): void
+  }
+}
+
+package "racesim.ui" {
+  class ConsoleUI {
+    + start(): void
+  }
+}
+
+Track --> Weather
+Track --> TrackProfile
+TireSet --> TireCompound
+CarSetup --> AeroLevel
+CarSetup --> SuspensionSetup
+CarSetup --> TireCompound
+Car *-- TireSet
+Car *-- FuelTank
+Car *-- CarSetup
+
+TireSet ..> TireFailureException : throws
+FuelTank ..> OutOfFuelException : throws
+RaceDataLoader ..> DataLoadException : throws
+
+RaceEntry --> Driver
+RaceEntry --> Car
+RaceEntry --> PitStopStrategy
+RaceEntry --> CarStatus
+
+PitStopStrategy <|.. AggressiveStrategy
+PitStopStrategy <|.. ConservativeStrategy
+PitStopStrategy <|.. WeatherAdaptiveStrategy
+PitStopStrategy <|.. CustomPitStopStrategy
+PitStopStrategy ..> PitDecision
+PitDecision --> DrivingMode
+
+RaceEventListener <|.. ConsoleRaceLogger
+RaceEventListener <|.. RaceStatisticsCollector
+
+RaceSimulator o-- Track
+RaceSimulator o-- RaceEntry
+RaceSimulator o-- RaceEventListener
+RaceSimulator ..> StandingsComparator
+RacePredictor ..> RaceSimulator
+RacePredictor ..> RaceStatisticsCollector
+ConsoleUI --> RaceConfig
+ConsoleUI --> RaceDataLoader
+ConsoleUI --> RaceSimulator
+ConsoleUI --> RacePredictor
+ConsoleUI --> ReportExporter
+@enduml
