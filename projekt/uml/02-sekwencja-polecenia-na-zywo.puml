@@ -1,0 +1,35 @@
+@startuml
+title Sekwencja - Wydawanie poleceń inżyniera na żywo (tryb Live)
+
+actor "Użytkownik" as User
+participant "MainController" as UI
+participant "InteractivePitStopStrategy" as Decorator
+participant "PitStopStrategy (bazowa)" as Base
+participant "RaceSimulator" as Sim
+participant "Car" as Car
+
+note over User, UI
+  W trakcie wyścigu pojawia się np. SAFETY_CAR.
+  Użytkownik decyduje się zareagować dla swojego kierowcy.
+end note
+
+User -> UI : kliknij "Zjedź po SOFT" i tryb PUSH
+UI -> Decorator : requestManualPitStop(SOFT, fuelKg)
+UI -> Decorator : setManualDrivingMode(PUSH)
+
+User -> UI : kliknij "Następne okrążenie" (lub timer GUI)
+UI -> Sim : stepLap()
+
+Sim -> Decorator : decide(entry, track, SAFETY_CAR, lap)
+alt istnieje ręczne polecenie pit-stopu
+  Decorator --> Sim : PitDecision(true, SOFT, fuelKg, PUSH)
+else brak ręcznego pit-stopu (delegacja do strategii bazowej)
+  Decorator -> Base : decide(entry, track, SAFETY_CAR, lap)
+  Base --> Decorator : baseDecision
+  Decorator --> Sim : baseDecision (z ew. trybem PUSH)
+end
+
+Sim -> Car : performPitStop(SOFT, fuelKg)
+Sim -> Car : driveLap(track, driver, PUSH, SAFETY_CAR)
+Sim --> UI : true (okrążenie zakończone, odśwież tabelę)
+@enduml

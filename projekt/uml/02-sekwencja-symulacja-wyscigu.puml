@@ -1,0 +1,70 @@
+@startuml
+title Sekwencja - Przebieg symulacji wyścigu (incydenty + restart po czerwonej fladze)
+
+actor "Użytkownik" as User
+participant "MainController" as UI
+participant "RaceSimulator" as Sim
+participant "RaceControl" as RC
+participant "RaceEntry" as Entry
+participant "PitStopStrategy" as Strategy
+participant "Car" as Car
+participant "RaceEventListener" as Listener
+
+User -> UI : onStartAutoRaceClicked()
+UI -> Sim : runToFinish()
+
+loop dopóki !isFinished() [kolejne wywołania stepLap()]
+  Sim -> RC : updateForLap(track, currentLap)
+
+  alt planowa zmiana flagi lub pogody
+    Sim -> Listener : onFlagChanged(currentLap, newFlag, reason)
+    Sim -> Listener : onWeatherChanged(currentLap, newWeather)
+  end
+
+  alt currentFlag == RED_FLAG
+    Sim -> Sim : prepareStandingRestart()
+    note right of Sim
+      Darmowa zmiana opon,
+      zbicie odstępów na pola startowe,
+      powrót flagi na GREEN
+    end note
+    Sim -> Listener : onFlagChanged(currentLap, GREEN, "Nowy start")
+  else jazda (GREEN / YELLOW / VSC / SAFETY_CAR)
+    loop dla każdego aktywnego RaceEntry [status == RACING]
+      Sim -> Strategy : decide(entry, track, currentFlag, currentLap)
+      Strategy --> Sim : pitDecision
+
+      alt pitDecision.shouldPit() == true
+        Sim -> Car : performPitStop(newCompound, fuelToAddKg)
+        Sim -> Entry : addTime(effectivePitStopLoss(currentFlag))
+        Sim -> Listener : onPitStop(entry, currentLap, newCompound)
+      end
+
+      Sim -> Car : driveLap(track, driver, drivingMode, currentFlag)
+      alt przejazd udany
+        Car --> Sim : lapTimeSec
+        Sim -> Entry : recordLap(lapTimeSec)
+        Sim -> Listener : onLapCompleted(entry, currentLap, lapTimeSec)
+      else OutOfFuel / TireFailure / Mechanical / CrashException
+        Car --> Sim : wyjątek awarii lub rozbicia
+        Sim -> Entry : markRetired(status, reason)
+        Sim -> Listener : onRetirement(entry, currentLap, reason)
+
+        Sim -> RC : reportIncident(exception, track)
+        alt RaceControl uruchomił nową flagę (YELLOW / VSC / SC / RED)
+          RC --> Sim : newFlag
+          Sim -> Listener : onFlagChanged(currentLap, newFlag, reason)
+        end
+      end
+    end
+
+    Sim -> Sim : applyTrafficAndSafetyCarGaps()
+    Sim -> Sim : incrementLap()
+  end
+end
+
+Sim -> Sim : sortStandings(StandingsComparator)
+Sim -> Listener : onRaceFinished(standings)
+Sim --> UI : standings
+UI -> User : wyswietlKlasyfikacjeWJavaFX(standings)
+@enduml

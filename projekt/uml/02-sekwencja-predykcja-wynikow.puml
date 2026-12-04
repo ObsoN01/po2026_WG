@@ -1,0 +1,31 @@
+@startuml
+title Sekwencja - Przewidywanie wyników (symulacja Monte Carlo)
+
+actor "Użytkownik" as User
+participant "MainController" as UI
+participant "RacePredictor" as Predictor
+participant "RaceStatisticsCollector" as Stats
+participant "RaceSimulator" as Sim
+
+User -> UI : onPredictClicked(runs = 500)
+UI -> Predictor : predict(raceConfig, 500)
+
+Predictor -> Stats : new RaceStatisticsCollector()
+
+loop 500 razy (i = 1..runs)
+  Predictor -> Sim : new RaceSimulator(raceConfig)
+  note right of Sim
+    Tworzy świeże kopie Car,
+    TireSet i FuelTank na każdy bieg
+  end note
+  Predictor -> Sim : addListener(statsCollector)
+  Predictor -> Sim : runToFinish()
+  Sim --> Predictor : standings
+  Predictor -> Stats : recordRaceResult(standings)
+end
+
+Predictor -> Stats : buildPredictionResults()
+Stats --> Predictor : List<PredictionResult>
+Predictor --> UI : List<PredictionResult>
+UI -> User : wyświetl tabelę szans na wygraną i podium
+@enduml
