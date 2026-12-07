@@ -1,32 +1,29 @@
 @startuml
 left to right direction
-title Symulator Toru Wyścigowego - Przypadki użycia
+title Symulator i Optymalizator Strategii Wyścigowych - Przypadki użycia
 
 actor "Użytkownik" as User
 
 rectangle "Symulator Toru Wyścigowego" {
-  usecase "Wybór toru, pogody i gotowego scenariusza stawki" as UC1
-  usecase "Wybór 1–2 własnych kierowców" as UC2
-  usecase "Ustawienie ogólnej strategii pit-stopu" as UC3
-  usecase "Konfiguracja ustawień samochodu" as UC4
-  usecase "Dodanie prostego toru lub kierowcy (JSON)" as UC5
-  usecase "Uruchomienie symulacji wyścigu" as UC6
-  usecase "Śledzenie okrążeń, opon, paliwa i pit-stopów" as UC7
+  usecase "Wprowadzenie aktualnych warunków lub wczytanie danych historycznych" as UC1
+  usecase "Wybór kierowcy, bolidu i ustawień samochodu" as UC2
+  usecase "Dodanie prostego toru lub kierowcy (JSON)" as UC3
+  usecase "Wyznaczenie optymalnej strategii (Monte Carlo)" as UC4
+  usecase "Symulacja wyścigu (okrążenie po okrążeniu)" as UC5
+  usecase "Śledzenie zużycia opon, paliwa, pit-stopów i flag" as UC6
+  usecase "Zmiana warunków na żywo i przeliczenie strategii" as UC7
   usecase "Wyświetlenie klasyfikacji końcowej na mecie" as UC8
-  usecase "Przewidywanie wyników (Monte Carlo)" as UC9
-  usecase "Wydawanie poleceń na żywo (pit-stop / tryb jazdy)" as UC10
 }
 
 User --> UC1
 User --> UC2
+User --> UC3
+User --> UC4
 User --> UC5
-User --> UC6
-User --> UC9
 
-UC2 ..> UC3 : <<include>>
-UC2 <.. UC4 : <<extend>>
-UC6 ..> UC7 : <<include>>
-UC6 ..> UC8 : <<include>>
-UC6 <.. UC10 : <<extend>>
-UC9 ..> UC6 : <<include>>
+UC4 ..> UC5 : <<include>>
+UC5 ..> UC6 : <<include>>
+UC5 ..> UC8 : <<include>>
+UC5 <.. UC7 : <<extend>>
+UC7 ..> UC4 : <<include>>
 @enduml

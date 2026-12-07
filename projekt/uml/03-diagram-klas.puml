@@ -1,6 +1,6 @@
 @startuml
 skinparam classAttributeIconSize 0
-title Diagram klas - Symulator Toru Wyścigowego (JavaFX + CarSpecs + Flagi)
+title Diagram klas - Symulator i Optymalizator Strategii Wyścigowych
 
 package "racesim.model" {
   enum Weather {
@@ -49,6 +49,7 @@ package "racesim.model" {
     DNF_FUEL
     DNF_TIRE
     DNF_MECHANICAL
+    DNF_CRASH
   }
 
   class Track {
@@ -119,6 +120,7 @@ package "racesim.exception" {
   class OutOfFuelException
   class TireFailureException
   class MechanicalFailureException
+  class CrashException
 }
 
 package "racesim.strategy" {
@@ -158,14 +160,25 @@ package "racesim.strategy" {
     - manualDrivingMode: DrivingMode
     + requestManualPitStop(compound: TireCompound, fuelKg: double): void
     + setManualDrivingMode(mode: DrivingMode): void
-    + clearManualDrivingMode(): void
+  }
+
+  class HistoricalReplayStrategy {
+    - plannedPitLaps: Map<Integer, TireCompound>
   }
 }
 
 package "racesim.engine" {
+  enum ScenarioMode {
+    CURRENT_CONDITIONS
+    HISTORICAL_REPLAY
+  }
+
   class RaceConfig {
+    - mode: ScenarioMode
     - track: Track
     - initialWeather: Weather
+    - rainProbabilityOverride: double
+    - historicalData: HistoricalRaceData
     - drivers: List<Driver>
     + assignCar(driverNumber: int, specs: CarSpecs): void
     + assignStrategy(driverNumber: int, strategy: PitStopStrategy): void
@@ -187,9 +200,11 @@ package "racesim.engine" {
     - currentFlag: TrackFlag
     - currentWeather: Weather
     - remainingFlagLaps: int
+    - historicalData: HistoricalRaceData
     + updateForLap(track: Track, lap: int): void
-    + getCurrentFlag(): TrackFlag
-    + getCurrentWeather(): Weather
+    + reportIncident(exception: Exception, track: Track): TrackFlag
+    + forceWeather(weather: Weather): void
+    + forceFlag(flag: TrackFlag, durationLaps: int): void
   }
 
   class StandingsComparator
@@ -201,19 +216,23 @@ package "racesim.engine" {
     - listeners: List<RaceEventListener>
     + stepLap(): boolean
     + runToFinish(): List<RaceEntry>
+    + copyForSimulation(): RaceSimulator
     + isFinished(): boolean
     + getStandings(): List<RaceEntry>
   }
 
-  class RacePredictor {
-    + predict(config: RaceConfig, runs: int): List<PredictionResult>
+  class StrategyOptimizer {
+    + findOptimalStrategies(config: RaceConfig, driverNumber: int, runs: int): List<StrategyEvaluation>
+    + reoptimizeFromCurrentState(sim: RaceSimulator, driverNumber: int, runs: int): List<StrategyEvaluation>
   }
 
-  class PredictionResult {
-    - driver: Driver
+  class StrategyEvaluation {
+    - strategyName: String
+    - strategy: PitStopStrategy
     - winProbability: double
     - podiumProbability: double
     - averagePosition: double
+    - dnfRate: double
   }
 }
 
@@ -231,10 +250,18 @@ package "racesim.event" {
 }
 
 package "racesim.io" {
+  class HistoricalRaceData {
+    - raceName: String
+    - weatherByLap: Map<Integer, Weather>
+    - flagsByLap: Map<Integer, TrackFlag>
+    - rivalLapTimes: Map<Integer, List<Double>>
+  }
+
   class RaceDataLoader {
     + loadTracks(): List<Track>
     + loadDrivers(): List<Driver>
     + loadCars(): List<CarSpecs>
+    + loadHistoricalRace(fileName: String): HistoricalRaceData
     + saveCustomTrack(track: Track): void
     + saveCustomDriver(driver: Driver): void
   }
@@ -243,11 +270,12 @@ package "racesim.io" {
 package "racesim.ui" {
   class RaceApp
   class MainController {
+    + onLoadScenarioClicked(): void
+    + onOptimizeStrategyClicked(): void
+    + onReoptimizeMidRaceClicked(): void
     + onStartAutoRaceClicked(): void
     + onNextLapClicked(): void
-    + onManualPitOrderClicked(): void
-    + onPredictClicked(): void
-    + onAddTrackOrDriverClicked(): void
+    + onForceWeatherOrFlagClicked(): void
   }
 }
 
@@ -264,6 +292,7 @@ Car *-- CarSetup
 TireSet ..> TireFailureException : throws
 FuelTank ..> OutOfFuelException : throws
 Car ..> MechanicalFailureException : throws
+Car ..> CrashException : throws
 
 RaceEntry --> Driver
 RaceEntry --> Car
@@ -275,7 +304,8 @@ PitStopStrategy <|.. ConservativeStrategy
 PitStopStrategy <|.. WeatherAdaptiveStrategy
 PitStopStrategy <|.. CustomPitStopStrategy
 PitStopStrategy <|.. InteractivePitStopStrategy
-InteractivePitStopStrategy o-- PitStopStrategy : dekoruje (opcjonalnie)
+PitStopStrategy <|.. HistoricalReplayStrategy
+InteractivePitStopStrategy o-- PitStopStrategy : dekoruje
 PitStopStrategy ..> PitDecision
 PitStopStrategy ..> TrackFlag
 PitDecision --> DrivingMode
@@ -283,21 +313,26 @@ PitDecision --> DrivingMode
 RaceEventListener <|.. RaceStatisticsCollector
 RaceEventListener <|.. MainController
 
+RaceConfig --> ScenarioMode
+RaceConfig --> HistoricalRaceData
 RaceControl --> TrackFlag
 RaceControl --> Weather
+RaceControl --> HistoricalRaceData
 
 RaceSimulator o-- Track
 RaceSimulator *-- RaceControl
 RaceSimulator o-- RaceEntry
 RaceSimulator o-- RaceEventListener
 RaceSimulator ..> StandingsComparator
-RacePredictor ..> RaceSimulator
-RacePredictor ..> PredictionResult
+
+StrategyOptimizer ..> RaceSimulator
+StrategyOptimizer ..> RaceStatisticsCollector
+StrategyOptimizer ..> StrategyEvaluation
 
 RaceApp --> MainController
 MainController --> RaceConfig
 MainController --> RaceDataLoader
 MainController --> RaceSimulator
-MainController --> RacePredictor
+MainController --> StrategyOptimizer
 MainController --> InteractivePitStopStrategy
 @enduml

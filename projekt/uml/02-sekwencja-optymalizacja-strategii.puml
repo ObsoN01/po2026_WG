@@ -1,0 +1,37 @@
+@startuml
+title Sekwencja - Wyznaczanie optymalnej strategii (Monte Carlo)
+
+actor "Użytkownik" as User
+participant "MainController" as UI
+participant "StrategyOptimizer" as Optimizer
+participant "RaceSimulator" as Sim
+participant "RaceStatisticsCollector" as Stats
+
+User -> UI : onOptimizeStrategyClicked(raceConfig, driverNumber)
+UI -> Optimizer : findOptimalStrategies(raceConfig, driverNumber, runsPerCandidate)
+
+Optimizer -> Optimizer : generateCandidateStrategies(track, weather)
+
+loop dla każdej kandydackiej strategii
+  Optimizer -> Stats : new RaceStatisticsCollector()
+
+  loop N razy (runsPerCandidate)
+    Optimizer -> Sim : new RaceSimulator(raceConfigWithCandidate)
+    note right of Sim
+      Każdy bieg startuje na świeżej kopii
+      (lub od bieżącego stanu w trakcie wyścigu)
+    end note
+    Optimizer -> Sim : addListener(stats)
+    Optimizer -> Sim : runToFinish()
+    Sim --> Optimizer : standings
+    Optimizer -> Stats : recordRaceResult(standings, driverNumber)
+  end
+
+  Optimizer -> Stats : buildEvaluation(candidate)
+  Stats --> Optimizer : strategyEvaluation
+end
+
+Optimizer -> Optimizer : sortByWinRateAndAvgPosition()
+Optimizer --> UI : List<StrategyEvaluation>
+UI -> User : pokaż ranking strategii i przycisk "Zastosuj najlepszą"
+@enduml
