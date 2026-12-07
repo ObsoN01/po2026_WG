@@ -19,8 +19,7 @@ public class SkrzyniaBiegow extends Komponent {
 
     public void zwiekszBieg() {
         if (!sprzeglo.isStanSprzegla()) {
-            System.out.println("Wciśnij sprzęgło przed zmianą biegu!");
-            return;
+            throw new IllegalStateException("Wciśnij sprzęgło przed zmianą biegu!");
         }
         if (aktualnyBieg < iloscBiegow) {
             aktualnyBieg++;
@@ -32,8 +31,7 @@ public class SkrzyniaBiegow extends Komponent {
 
     public void zmniejszBieg() {
         if (!sprzeglo.isStanSprzegla()) {
-            System.out.println("Wciśnij sprzęgło przed zmianą biegu!");
-            return;
+            throw new IllegalStateException("Wciśnij sprzęgło przed zmianą biegu!");
         }
         if (aktualnyBieg > -1) {
             aktualnyBieg--;

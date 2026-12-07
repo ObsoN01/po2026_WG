@@ -121,4 +121,23 @@ public class Samochod {
         System.out.println("Waga komponentów: " + getWaga() + " kg");
         System.out.println();
     }
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    public void setNrRejest(String nrRejest) {
+        this.nrRejest = nrRejest;
+    }
+
+    public void setPredkoscMax(double predkoscMax) {
+        this.predkoscMax = predkoscMax;
+    }
+
+    public void setSilnik(Silnik silnik) {
+        this.silnik = silnik;
+    }
+
+    public void setSkrzynia(SkrzyniaBiegow skrzynia) {
+        this.skrzynia = skrzynia;
+    }
 }
