@@ -3,18 +3,6 @@ skinparam classAttributeIconSize 0
 title Diagram klas - Symulator i Optymalizator Strategii Wyścigowych
 
 package "racesim.model" {
-  enum Weather {
-    DRY
-    LIGHT_RAIN
-    HEAVY_RAIN
-  }
-
-  enum TrackProfile {
-    HIGH_SPEED
-    BALANCED
-    TWISTY
-  }
-
   enum TrackFlag {
     GREEN
     YELLOW
@@ -37,12 +25,6 @@ package "racesim.model" {
     - rainTire: boolean
   }
 
-  enum AeroLevel {
-    LOW
-    MEDIUM
-    HIGH
-  }
-
   enum CarStatus {
     RACING
     FINISHED
@@ -52,6 +34,14 @@ package "racesim.model" {
     DNF_CRASH
   }
 
+  class WeatherConditions {
+    - rainIntensity: double
+    - rainCoverage: double
+    - trackWetness: double
+    + updateTrackWetnessForLap(dryingRate: double): void
+    + isWetTrack(): boolean
+  }
+
   class Track {
     - name: String
     - lengthKm: double
@@ -59,10 +49,13 @@ package "racesim.model" {
     - baseLapTimeSec: double
     - pitStopLossSec: double
     - tireWearFactor: double
-    - trackProfile: TrackProfile
+    - fuelPerLapKg: double
+    - idealDownforce: int
     - overtakingDifficulty: double
     - rainChance: double
     - wetPenaltyFactor: double
+    - trackTemperatureC: double
+    + getDryingRate(): double
   }
 
   class Driver {
@@ -88,22 +81,24 @@ package "racesim.model" {
     - compound: TireCompound
     - wearPercent: double
     + degrade(amount: double): void
-    + getTimePenalty(weather: Weather): double
+    + calculateTimePenaltySec(weather: WeatherConditions, track: Track): double
+    + copy(): TireSet
   }
 
   class FuelTank {
     - capacityKg: double
     - currentKg: double
     + consume(kg: double): void
-    + refuel(kg: double): void
+    + refuel(kgToAdd: double): void
     + getWeightPenaltySec(): double
+    + copy(): FuelTank
   }
 
   class CarSetup {
-    - aeroLevel: AeroLevel
+    - downforceLevel: int
     - startingCompound: TireCompound
     - startingFuelKg: double
-    + {static} defaultFor(track: Track): CarSetup
+    + {static} defaultFor(track: Track, weather: WeatherConditions): CarSetup
   }
 
   class Car {
@@ -111,16 +106,23 @@ package "racesim.model" {
     - tireSet: TireSet
     - fuelTank: FuelTank
     - setup: CarSetup
-    + driveLap(track: Track, driver: Driver, mode: DrivingMode, flag: TrackFlag): double
-    + performPitStop(compound: TireCompound, fuelKg: double): void
+    + driveLap(track: Track, driver: Driver, mode: DrivingMode, flag: TrackFlag, weather: WeatherConditions): double
+    + performPitStop(compound: TireCompound, fuelToAddKg: double): void
+    + copy(): Car
   }
 }
 
 package "racesim.exception" {
+  class RaceException
   class OutOfFuelException
   class TireFailureException
   class MechanicalFailureException
   class CrashException
+
+  RaceException <|-- OutOfFuelException
+  RaceException <|-- TireFailureException
+  RaceException <|-- MechanicalFailureException
+  RaceException <|-- CrashException
 }
 
 package "racesim.strategy" {
@@ -128,6 +130,8 @@ package "racesim.strategy" {
     PUSH
     BALANCED
     CONSERVE
+    + getEffectiveLapTimeDelta(driver: Driver): double
+    + getEffectiveTireWearMultiplier(driver: Driver): double
   }
 
   class PitDecision <<record>> {
@@ -138,7 +142,7 @@ package "racesim.strategy" {
   }
 
   interface PitStopStrategy {
-    + decide(entry: RaceEntry, track: Track, flag: TrackFlag, currentLap: int): PitDecision
+    + decide(entry: RaceEntry, track: Track, flag: TrackFlag, weather: WeatherConditions, currentLap: int): PitDecision
   }
 
   class AggressiveStrategy
@@ -176,7 +180,7 @@ package "racesim.engine" {
   class RaceConfig {
     - mode: ScenarioMode
     - track: Track
-    - initialWeather: Weather
+    - initialWeather: WeatherConditions
     - rainProbabilityOverride: double
     - historicalData: HistoricalRaceData
     - drivers: List<Driver>
@@ -198,12 +202,12 @@ package "racesim.engine" {
 
   class RaceControl {
     - currentFlag: TrackFlag
-    - currentWeather: Weather
+    - currentWeather: WeatherConditions
     - remainingFlagLaps: int
     - historicalData: HistoricalRaceData
     + updateForLap(track: Track, lap: int): void
     + reportIncident(exception: Exception, track: Track): TrackFlag
-    + forceWeather(weather: Weather): void
+    + forceWeather(weather: WeatherConditions): void
     + forceFlag(flag: TrackFlag, durationLaps: int): void
   }
 
@@ -217,6 +221,8 @@ package "racesim.engine" {
     + stepLap(): boolean
     + runToFinish(): List<RaceEntry>
     + copyForSimulation(): RaceSimulator
+    + createSnapshot(): RaceStateSnapshot
+    + {static} fromSnapshot(snapshot: RaceStateSnapshot): RaceSimulator
     + isFinished(): boolean
     + getStandings(): List<RaceEntry>
   }
@@ -241,7 +247,7 @@ package "racesim.event" {
     + onLapCompleted(entry: RaceEntry, lap: int, lapTime: double): void
     + onPitStop(entry: RaceEntry, lap: int, compound: TireCompound): void
     + onFlagChanged(lap: int, newFlag: TrackFlag, reason: String): void
-    + onWeatherChanged(lap: int, newWeather: Weather): void
+    + onWeatherChanged(lap: int, newWeather: WeatherConditions): void
     + onRetirement(entry: RaceEntry, lap: int, reason: String): void
     + onRaceFinished(standings: List<RaceEntry>): void
   }
@@ -252,9 +258,22 @@ package "racesim.event" {
 package "racesim.io" {
   class HistoricalRaceData {
     - raceName: String
-    - weatherByLap: Map<Integer, Weather>
+    - weatherByLap: Map<Integer, WeatherConditions>
     - flagsByLap: Map<Integer, TrackFlag>
     - rivalLapTimes: Map<Integer, List<Double>>
+  }
+
+  class RaceStateSnapshot {
+    - track: Track
+    - currentLap: int
+    - currentWeather: WeatherConditions
+    - currentFlag: TrackFlag
+    - entries: List<EntrySnapshot>
+  }
+
+  class RaceStateStorage {
+    + saveState(snapshot: RaceStateSnapshot, path: String): void
+    + loadState(path: String): RaceStateSnapshot
   }
 
   class RaceDataLoader {
@@ -275,14 +294,12 @@ package "racesim.ui" {
     + onReoptimizeMidRaceClicked(): void
     + onStartAutoRaceClicked(): void
     + onNextLapClicked(): void
-    + onForceWeatherOrFlagClicked(): void
+    + onSaveRaceClicked(): void
+    + onLoadRaceClicked(): void
   }
 }
 
-Track --> Weather
-Track --> TrackProfile
 TireSet --> TireCompound
-CarSetup --> AeroLevel
 CarSetup --> TireCompound
 Car *-- CarSpecs
 Car *-- TireSet
@@ -293,6 +310,7 @@ TireSet ..> TireFailureException : throws
 FuelTank ..> OutOfFuelException : throws
 Car ..> MechanicalFailureException : throws
 Car ..> CrashException : throws
+Car ..> WeatherConditions
 
 RaceEntry --> Driver
 RaceEntry --> Car
@@ -308,15 +326,17 @@ PitStopStrategy <|.. HistoricalReplayStrategy
 InteractivePitStopStrategy o-- PitStopStrategy : dekoruje
 PitStopStrategy ..> PitDecision
 PitStopStrategy ..> TrackFlag
+PitStopStrategy ..> WeatherConditions
 PitDecision --> DrivingMode
 
 RaceEventListener <|.. RaceStatisticsCollector
 RaceEventListener <|.. MainController
 
 RaceConfig --> ScenarioMode
+RaceConfig --> WeatherConditions
 RaceConfig --> HistoricalRaceData
 RaceControl --> TrackFlag
-RaceControl --> Weather
+RaceControl *-- WeatherConditions
 RaceControl --> HistoricalRaceData
 
 RaceSimulator o-- Track
@@ -324,14 +344,17 @@ RaceSimulator *-- RaceControl
 RaceSimulator o-- RaceEntry
 RaceSimulator o-- RaceEventListener
 RaceSimulator ..> StandingsComparator
+RaceSimulator ..> RaceStateSnapshot
 
 StrategyOptimizer ..> RaceSimulator
 StrategyOptimizer ..> RaceStatisticsCollector
 StrategyOptimizer ..> StrategyEvaluation
 
+RaceStateStorage ..> RaceStateSnapshot
 RaceApp --> MainController
 MainController --> RaceConfig
 MainController --> RaceDataLoader
+MainController --> RaceStateStorage
 MainController --> RaceSimulator
 MainController --> StrategyOptimizer
 MainController --> InteractivePitStopStrategy

@@ -1,0 +1,182 @@
+[
+  {
+    "name": "Max Verstappen",
+    "number": 1,
+    "pace": 92,
+    "tireManagement": 89,
+    "wetSkill": 89,
+    "overtaking": 92,
+    "consistency": 88
+  },
+  {
+    "name": "Fernando Alonso",
+    "number": 14,
+    "pace": 90,
+    "tireManagement": 87,
+    "wetSkill": 86,
+    "overtaking": 91,
+    "consistency": 91
+  },
+  {
+    "name": "Lewis Hamilton",
+    "number": 44,
+    "pace": 90,
+    "tireManagement": 86,
+    "wetSkill": 87,
+    "overtaking": 90,
+    "consistency": 88
+  },
+  {
+    "name": "Charles Leclerc",
+    "number": 16,
+    "pace": 89,
+    "tireManagement": 83,
+    "wetSkill": 81,
+    "overtaking": 87,
+    "consistency": 88
+  },
+  {
+    "name": "Lando Norris",
+    "number": 4,
+    "pace": 88,
+    "tireManagement": 95,
+    "wetSkill": 78,
+    "overtaking": 86,
+    "consistency": 88
+  },
+  {
+    "name": "Carlos Sainz",
+    "number": 55,
+    "pace": 88,
+    "tireManagement": 80,
+    "wetSkill": 81,
+    "overtaking": 90,
+    "consistency": 86
+  },
+  {
+    "name": "George Russell",
+    "number": 63,
+    "pace": 87,
+    "tireManagement": 85,
+    "wetSkill": 96,
+    "overtaking": 81,
+    "consistency": 90
+  },
+  {
+    "name": "Sergio Pérez",
+    "number": 11,
+    "pace": 86,
+    "tireManagement": 82,
+    "wetSkill": 74,
+    "overtaking": 91,
+    "consistency": 88
+  },
+  {
+    "name": "Valtteri Bottas",
+    "number": 77,
+    "pace": 85,
+    "tireManagement": 75,
+    "wetSkill": 72,
+    "overtaking": 81,
+    "consistency": 92
+  },
+  {
+    "name": "Pierre Gasly",
+    "number": 10,
+    "pace": 84,
+    "tireManagement": 88,
+    "wetSkill": 93,
+    "overtaking": 83,
+    "consistency": 84
+  },
+  {
+    "name": "Esteban Ocon",
+    "number": 31,
+    "pace": 84,
+    "tireManagement": 83,
+    "wetSkill": 81,
+    "overtaking": 83,
+    "consistency": 89
+  },
+  {
+    "name": "Oscar Piastri",
+    "number": 81,
+    "pace": 84,
+    "tireManagement": 77,
+    "wetSkill": 88,
+    "overtaking": 80,
+    "consistency": 87
+  },
+  {
+    "name": "Alexander Albon",
+    "number": 23,
+    "pace": 83,
+    "tireManagement": 80,
+    "wetSkill": 85,
+    "overtaking": 84,
+    "consistency": 82
+  },
+  {
+    "name": "Nico Hülkenberg",
+    "number": 27,
+    "pace": 83,
+    "tireManagement": 81,
+    "wetSkill": 86,
+    "overtaking": 79,
+    "consistency": 84
+  },
+  {
+    "name": "Yuki Tsunoda",
+    "number": 22,
+    "pace": 83,
+    "tireManagement": 82,
+    "wetSkill": 78,
+    "overtaking": 85,
+    "consistency": 83
+  },
+  {
+    "name": "Daniel Ricciardo",
+    "number": 3,
+    "pace": 82,
+    "tireManagement": 86,
+    "wetSkill": 78,
+    "overtaking": 81,
+    "consistency": 86
+  },
+  {
+    "name": "Lance Stroll",
+    "number": 18,
+    "pace": 82,
+    "tireManagement": 80,
+    "wetSkill": 92,
+    "overtaking": 83,
+    "consistency": 85
+  },
+  {
+    "name": "Kevin Magnussen",
+    "number": 20,
+    "pace": 81,
+    "tireManagement": 78,
+    "wetSkill": 91,
+    "overtaking": 79,
+    "consistency": 81
+  },
+  {
+    "name": "Guanyu Zhou",
+    "number": 24,
+    "pace": 80,
+    "tireManagement": 79,
+    "wetSkill": 78,
+    "overtaking": 81,
+    "consistency": 82
+  },
+  {
+    "name": "Logan Sargeant",
+    "number": 2,
+    "pace": 78,
+    "tireManagement": 74,
+    "wetSkill": 80,
+    "overtaking": 71,
+    "consistency": 80
+  }
+]

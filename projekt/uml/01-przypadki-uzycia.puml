@@ -13,6 +13,7 @@ rectangle "Symulator Toru Wyścigowego" {
   usecase "Śledzenie zużycia opon, paliwa, pit-stopów i flag" as UC6
   usecase "Zmiana warunków na żywo i przeliczenie strategii" as UC7
   usecase "Wyświetlenie klasyfikacji końcowej na mecie" as UC8
+  usecase "Zapis i wczytanie stanu wyścigu (JSON)" as UC9
 }
 
 User --> UC1
@@ -20,10 +21,12 @@ User --> UC2
 User --> UC3
 User --> UC4
 User --> UC5
+User --> UC9
 
 UC4 ..> UC5 : <<include>>
 UC5 ..> UC6 : <<include>>
 UC5 ..> UC8 : <<include>>
 UC5 <.. UC7 : <<extend>>
+UC5 <.. UC9 : <<extend>>
 UC7 ..> UC4 : <<include>>
 @enduml
