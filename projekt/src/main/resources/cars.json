@@ -1,0 +1,82 @@
+[
+  {
+    "teamName": "McLaren",
+    "enginePower": 92,
+    "aeroPerformance": 95,
+    "tireWearEfficiency": 92,
+    "fuelEfficiency": 89,
+    "reliability": 98
+  },
+  {
+    "teamName": "Ferrari",
+    "enginePower": 94,
+    "aeroPerformance": 93,
+    "tireWearEfficiency": 90,
+    "fuelEfficiency": 88,
+    "reliability": 97
+  },
+  {
+    "teamName": "Red Bull Racing",
+    "enginePower": 93,
+    "aeroPerformance": 94,
+    "tireWearEfficiency": 91,
+    "fuelEfficiency": 90,
+    "reliability": 97
+  },
+  {
+    "teamName": "Mercedes",
+    "enginePower": 91,
+    "aeroPerformance": 89,
+    "tireWearEfficiency": 87,
+    "fuelEfficiency": 90,
+    "reliability": 97
+  },
+  {
+    "teamName": "Aston Martin",
+    "enginePower": 86,
+    "aeroPerformance": 84,
+    "tireWearEfficiency": 83,
+    "fuelEfficiency": 86,
+    "reliability": 96
+  },
+  {
+    "teamName": "Alpine",
+    "enginePower": 82,
+    "aeroPerformance": 84,
+    "tireWearEfficiency": 83,
+    "fuelEfficiency": 85,
+    "reliability": 94
+  },
+  {
+    "teamName": "Haas",
+    "enginePower": 85,
+    "aeroPerformance": 82,
+    "tireWearEfficiency": 80,
+    "fuelEfficiency": 84,
+    "reliability": 95
+  },
+  {
+    "teamName": "Visa Cash App RB",
+    "enginePower": 84,
+    "aeroPerformance": 83,
+    "tireWearEfficiency": 82,
+    "fuelEfficiency": 85,
+    "reliability": 96
+  },
+  {
+    "teamName": "Williams",
+    "enginePower": 85,
+    "aeroPerformance": 78,
+    "tireWearEfficiency": 79,
+    "fuelEfficiency": 84,
+    "reliability": 95
+  },
+  {
+    "teamName": "Kick Sauber",
+    "enginePower": 80,
+    "aeroPerformance": 77,
+    "tireWearEfficiency": 78,
+    "fuelEfficiency": 83,
+    "reliability": 94
+  }
+]
