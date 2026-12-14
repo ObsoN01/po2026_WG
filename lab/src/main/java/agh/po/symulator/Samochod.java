@@ -10,6 +10,7 @@ public class Samochod {
     private String model;
     private double predkoscMax;
 
+
     public Samochod() {
         Sprzeglo sprzeglo = new Sprzeglo("SACHS", "RCS 1/200", 15.0, 800.0);
         // indeks 0: wsteczny (-1), indeksy 1..8: biegi 1..8
@@ -41,6 +42,7 @@ public class Samochod {
     }
 
     public void wylacz() {
+
         silnik.zatrzymaj();
         skrzynia.wyzerujBieg();
         stanWlaczenia = false;
@@ -74,7 +76,7 @@ public class Samochod {
     }
 
     public double getAktPredkosc() {
-        if (!stanWlaczenia || skrzynia.getAktBieg() == 0) {
+        if (!stanWlaczenia || skrzynia.getAktBieg() == 0 || skrzynia.getSprzeglo().isStanSprzegla()) {
             return 0.0;
         }
         double predkosc = Math.min(Math.abs(silnik.getObroty() * skrzynia.getAktPrzelozenie() * 0.015), predkoscMax);
