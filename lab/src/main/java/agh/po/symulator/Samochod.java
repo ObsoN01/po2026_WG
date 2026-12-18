@@ -1,15 +1,21 @@
 package agh.po.symulator;
 
-public class Samochod {
+import java.util.ArrayList;
+import java.util.List;
+
+public class Samochod extends Thread {
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Pozycja aktualnaPozycja;
+
+    private volatile Pozycja cel;
 
     private boolean stanWlaczenia;
     private String nrRejest;
     private String model;
     private double predkoscMax;
 
+    private final List<SamochodListener> listeners = new ArrayList<>();
 
     public Samochod() {
         Sprzeglo sprzeglo = new Sprzeglo("SACHS", "RCS 1/200", 15.0, 800.0);
@@ -22,6 +28,9 @@ public class Samochod {
         this.nrRejest = "KR 00001";
         this.model = "Testowy";
         this.predkoscMax = 250.0;
+
+        setDaemon(true);
+        start();
     }
 
     public Samochod(Silnik silnik, SkrzyniaBiegow skrzynia, Pozycja aktualnaPozycja,
@@ -33,40 +42,88 @@ public class Samochod {
         this.nrRejest = nrRejest;
         this.model = model;
         this.predkoscMax = predkoscMax;
+
+        setDaemon(true);
+        start();
+    }
+
+    public void addListener(SamochodListener l) {
+        listeners.add(l);
+    }
+
+    public void removeListener(SamochodListener l) {
+        listeners.remove(l);
+    }
+
+    private void notifyListeners() {
+        for (SamochodListener l : listeners) {
+            l.update();
+        }
+    }
+
+    @Override
+    public void run() {
+        double dt = 0.1;
+        while (true) {
+            Pozycja docelowa = cel;
+            if (docelowa != null && !aktualnaPozycja.rowna(docelowa)) {
+                aktualnaPozycja.przemiesc(dt, getAktPredkosc(), docelowa);
+                notifyListeners();
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+    }
+
+    public void jedzDo(Pozycja nowyCel) {
+        this.cel = nowyCel;
     }
 
     public void wlacz() {
         silnik.uruchom();
         skrzynia.wyzerujBieg();
         stanWlaczenia = true;
+        notifyListeners();
     }
 
     public void wylacz() {
-
         silnik.zatrzymaj();
         skrzynia.wyzerujBieg();
         stanWlaczenia = false;
+        notifyListeners();
     }
 
-    public void jedzDo(Pozycja cel) {
-        if (!stanWlaczenia) {
-            System.out.println("Najpierw włącz samochód!");
-            return;
-        }
-        if (getAktPredkosc() <= 0) {
-            System.out.println("Wrzuc bieg!");
-            return;
-        }
-        double dt = 0.1;
+    public void zwiekszBieg() throws Exception {
+        skrzynia.zwiekszBieg();
+        notifyListeners();
+    }
 
-        while (aktualnaPozycja.getX() != cel.getX() || aktualnaPozycja.getY() != cel.getY()) {
-            if (getAktPredkosc() <= 0) {
-                System.out.println("Samochod zatrzymal sie przed dotarciem do celu");
-                break;
-            }
-            aktualnaPozycja.przemiesc(dt, getAktPredkosc(), cel);
-        }
+    public void zmniejszBieg() throws Exception {
+        skrzynia.zmniejszBieg();
+        notifyListeners();
+    }
 
+    public void wcisnijSprzeglo() {
+        skrzynia.getSprzeglo().wcisnij();
+        notifyListeners();
+    }
+
+    public void zwolnijSprzeglo() {
+        skrzynia.getSprzeglo().zwolnij();
+        notifyListeners();
+    }
+
+    public void zwiekszObroty() {
+        silnik.zwiekszObroty(100);
+        notifyListeners();
+    }
+
+    public void zmniejszObroty() {
+        silnik.zmniejszObroty(100);
+        notifyListeners();
     }
 
     public double getWaga() {
@@ -123,23 +180,29 @@ public class Samochod {
         System.out.println("Waga komponentów: " + getWaga() + " kg");
         System.out.println();
     }
+
     public void setModel(String model) {
         this.model = model;
+        notifyListeners();
     }
 
     public void setNrRejest(String nrRejest) {
         this.nrRejest = nrRejest;
+        notifyListeners();
     }
 
     public void setPredkoscMax(double predkoscMax) {
         this.predkoscMax = predkoscMax;
+        notifyListeners();
     }
 
     public void setSilnik(Silnik silnik) {
         this.silnik = silnik;
+        notifyListeners();
     }
 
     public void setSkrzynia(SkrzyniaBiegow skrzynia) {
         this.skrzynia = skrzynia;
+        notifyListeners();
     }
 }

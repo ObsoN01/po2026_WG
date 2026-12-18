@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public class SkrzyniaBiegowTest {
 
     @Test
-    public void testZmianaBiegowZeSprzeglem() {
+    public void testZmianaBiegowZeSprzeglem() throws Exception {
         Sprzeglo sprzeglo = new Sprzeglo("SACHS", "RCS", 15.0, 800.0);
         double[] przelozenia = {-0.2694, 0.1905, 0.4604, 0.5814};
         SkrzyniaBiegow skrzynia = new SkrzyniaBiegow("ZF", "8HP", 85.0, 3500.0, 3, sprzeglo, przelozenia);
@@ -37,7 +37,7 @@ public class SkrzyniaBiegowTest {
     }
 
     @Test
-    public void testWyjatekBezSprzegla() {
+    public void testWyjatekBezSprzegla() throws Exception {
         Sprzeglo sprzeglo = new Sprzeglo("SACHS", "RCS", 15.0, 800.0);
         double[] przelozenia = {-0.2694, 0.1905, 0.4604};
         SkrzyniaBiegow skrzynia = new SkrzyniaBiegow("ZF", "8HP", 85.0, 3500.0, 2, sprzeglo, przelozenia);
@@ -45,14 +45,14 @@ public class SkrzyniaBiegowTest {
         try {
             skrzynia.zwiekszBieg();
             fail("Oczekiwano wyjątku przy próbie zwiększenia biegu bez sprzęgła");
-        } catch (IllegalStateException e) {
+        } catch (Exception e) {
             assertNotNull(e.getMessage());
         }
 
         try {
             skrzynia.zmniejszBieg();
             fail("Oczekiwano wyjątku przy próbie zmniejszenia biegu bez sprzęgła");
-        } catch (IllegalStateException e) {
+        } catch (Exception e) {
             assertNotNull(e.getMessage());
         }
 

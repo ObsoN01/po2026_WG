@@ -10,11 +10,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.util.StringConverter;
 
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
-import javafx.util.Duration;
-
-public class SamochodController {
+public class SamochodController implements SamochodListener {
 
     // Samochód
     @FXML private TextField modelTextField;
@@ -59,7 +55,6 @@ public class SamochodController {
 
     private Samochod aktualnySamochod;
     private int licznikAut = 1;
-    private Timeline jazdaTimeline;
 
     @FXML
     public void initialize() {
@@ -77,33 +72,29 @@ public class SamochodController {
         Samochod startowy = new Samochod();
         carComboBox.getItems().add(startowy);
         carComboBox.getSelectionModel().select(startowy);
-        aktualnySamochod = startowy;
+        ustawAktywny(startowy);
 
         carComboBox.setOnAction(e -> {
-            aktualnySamochod = carComboBox.getValue();
-            refresh();
+            ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
         });
 
         startButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
                 aktualnySamochod.wlacz();
-                refresh();
             }
         });
 
         stopButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
                 aktualnySamochod.wylacz();
-                refresh();
             }
         });
 
         gearUpButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
                 try {
-                    aktualnySamochod.getSkrzynia().zwiekszBieg();
-                    refresh();
-                } catch (IllegalStateException ex) {
+                    aktualnySamochod.zwiekszBieg();
+                } catch (Exception ex) {
                     pokazBlad(ex.getMessage());
                 }
             }
@@ -112,9 +103,8 @@ public class SamochodController {
         gearDownButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
                 try {
-                    aktualnySamochod.getSkrzynia().zmniejszBieg();
-                    refresh();
-                } catch (IllegalStateException ex) {
+                    aktualnySamochod.zmniejszBieg();
+                } catch (Exception ex) {
                     pokazBlad(ex.getMessage());
                 }
             }
@@ -122,29 +112,25 @@ public class SamochodController {
 
         gasUpButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
-                aktualnySamochod.getSilnik().zwiekszObroty(500);
-                refresh();
+                aktualnySamochod.zwiekszObroty();
             }
         });
 
         gasDownButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
-                aktualnySamochod.getSilnik().zmniejszObroty(500);
-                refresh();
+                aktualnySamochod.zmniejszObroty();
             }
         });
 
         clutchPressButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
-                aktualnySamochod.getSkrzynia().getSprzeglo().wcisnij();
-                refresh();
+                aktualnySamochod.wcisnijSprzeglo();
             }
         });
 
         clutchReleaseButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
-                aktualnySamochod.getSkrzynia().getSprzeglo().zwolnij();
-                refresh();
+                aktualnySamochod.zwolnijSprzeglo();
             }
         });
 
@@ -153,9 +139,7 @@ public class SamochodController {
             Samochod nowy = pokazOknoSamochodu(null);
             if (nowy != null) {
                 carComboBox.getItems().add(nowy);
-                carComboBox.getSelectionModel().select(nowy);
-                aktualnySamochod = nowy;
-                refresh();
+                ustawAktywny(nowy);
             }
         });
 
@@ -175,27 +159,25 @@ public class SamochodController {
                     int idx = carComboBox.getSelectionModel().getSelectedIndex();
                     carComboBox.getItems().set(idx, aktualnySamochod);
                     carComboBox.getSelectionModel().select(idx);
-                    refresh();
+                    ustawAktywny(aktualnySamochod);
                 }
             });
         }
 
-        // Usuwanie samochodu (z zatrzymaniem wątku jazdy)
+        // Usuwanie samochodu
         removeCarButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
-
                 carComboBox.getItems().remove(aktualnySamochod);
                 if (!carComboBox.getItems().isEmpty()) {
-                    carComboBox.getSelectionModel().selectFirst();
-                    aktualnySamochod = carComboBox.getValue();
+                    ustawAktywny(carComboBox.getValue());
                 } else {
                     aktualnySamochod = null;
+                    refresh();
                 }
-                refresh();
             }
         });
 
-        // Kliknięcie na mapę -> płynna jazda co 100 ms według Pozycja.przemiesc
+        // Kliknięcie na mapę -> ustawia cel jazdy (samochód jako wątek jedzie sam)
         mapPane.setOnMouseClicked(e -> {
             if (aktualnySamochod == null) return;
             if (!aktualnySamochod.isStanWlaczenia()) {
@@ -211,37 +193,26 @@ public class SamochodController {
                 return;
             }
 
-            if (jazdaTimeline != null) {
-                jazdaTimeline.stop();
-            }
-
             Pozycja cel = new Pozycja(e.getX(), e.getY());
-            Samochod jadacy = aktualnySamochod;
-
-            jazdaTimeline = new Timeline(new KeyFrame(Duration.millis(100), ev -> {
-                if (!jadacy.isStanWlaczenia()) {
-                    jazdaTimeline.stop();
-                    refresh();
-                    return;
-                }
-                // Gdy sprzęgło wciśnięte lub luz (0 km/h), auto stoi i czeka na puszczenie sprzęgła
-                if (jadacy.getAktPredkosc() <= 0) {
-                    refresh();
-                    return;
-                }
-
-                jadacy.getAktPozycja().przemiesc(0.1, jadacy.getAktPredkosc(), cel);
-                refresh();
-
-                if (jadacy.getAktPozycja().getX() == cel.getX()
-                        && jadacy.getAktPozycja().getY() == cel.getY()) {
-                    jazdaTimeline.stop();
-                }
-            }));
-            jazdaTimeline.setCycleCount(Timeline.INDEFINITE);
-            jazdaTimeline.play();
+            aktualnySamochod.jedzDo(cel);
         });
 
+        refresh();
+    }
+
+    @Override
+    public void update() {
+        Platform.runLater(() -> refresh());
+    }
+
+    private void ustawAktywny(Samochod nowy) {
+        if (aktualnySamochod != null) {
+            aktualnySamochod.removeListener(this);
+        }
+        aktualnySamochod = nowy;
+        if (aktualnySamochod != null) {
+            aktualnySamochod.addListener(this);
+        }
         refresh();
     }
 
@@ -394,8 +365,8 @@ public class SamochodController {
     }
 
     private void pokazBlad(String tresc) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Uwaga");
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Błąd");
         alert.setHeaderText(null);
         alert.setContentText(tresc);
         alert.showAndWait();

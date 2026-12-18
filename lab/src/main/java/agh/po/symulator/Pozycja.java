@@ -30,6 +30,13 @@ public class Pozycja {
     }
 
 
+    public boolean rowna(Pozycja inna) {
+        if (inna == null) {
+            return false;
+        }
+        return Math.abs(this.x - inna.x) < 1e-6 && Math.abs(this.y - inna.y) < 1e-6;
+    }
+
     public String getPozycja() {
         return "(" + x + ", " + y + ")";
     }

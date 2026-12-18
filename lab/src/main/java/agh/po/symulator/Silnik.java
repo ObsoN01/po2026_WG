@@ -13,7 +13,7 @@ public class Silnik extends Komponent {
     }
 
     public void uruchom() {
-        this.obroty = Math.max(1000, minObroty);
+        this.obroty = minObroty;
     }
 
     public void zatrzymaj() {

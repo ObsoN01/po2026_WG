@@ -17,9 +17,9 @@ public class SkrzyniaBiegow extends Komponent {
         this.przelozenia = przelozenia;
     }
 
-    public void zwiekszBieg() {
+    public void zwiekszBieg() throws Exception {
         if (!sprzeglo.isStanSprzegla()) {
-            throw new IllegalStateException("Wciśnij sprzęgło przed zmianą biegu!");
+            throw new Exception("Wciśnij sprzęgło przed zmianą biegu!");
         }
         if (aktualnyBieg < iloscBiegow) {
             aktualnyBieg++;
@@ -29,9 +29,9 @@ public class SkrzyniaBiegow extends Komponent {
         }
     }
 
-    public void zmniejszBieg() {
+    public void zmniejszBieg() throws Exception {
         if (!sprzeglo.isStanSprzegla()) {
-            throw new IllegalStateException("Wciśnij sprzęgło przed zmianą biegu!");
+            throw new Exception("Wciśnij sprzęgło przed zmianą biegu!");
         }
         if (aktualnyBieg > -1) {
             aktualnyBieg--;
