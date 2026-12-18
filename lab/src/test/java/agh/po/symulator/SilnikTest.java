@@ -16,13 +16,13 @@ public class SilnikTest {
         silnik.zwiekszObroty(1000);
         assertEquals(0, silnik.getObroty());
 
-        // Uruchomienie
+        // Uruchomienie – obroty jałowe (minObroty = 800)
         silnik.uruchom();
-        assertEquals(1000, silnik.getObroty());
+        assertEquals(800, silnik.getObroty());
 
         // Zwiększanie obrotów i ograniczenie do maxObroty (7000)
         silnik.zwiekszObroty(2000);
-        assertEquals(3000, silnik.getObroty());
+        assertEquals(2800, silnik.getObroty());
 
         silnik.zwiekszObroty(10000);
         assertEquals(7000, silnik.getObroty());

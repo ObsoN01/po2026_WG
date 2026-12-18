@@ -23,7 +23,7 @@ public class Samochod extends Thread {
         double[] przelozenia = {-0.2694, 0.1905, 0.4604, 0.5814, 0.7599, 1.0, 1.2165, 1.5625, 1.85};
         this.skrzynia = new SkrzyniaBiegow("ZF", "8HP", 85.0, 3500.0, 8, sprzeglo, przelozenia);
         this.silnik = new Silnik("BMW", "B58TU2", 180.0, 8000.0, 7000, 800);
-        this.aktualnaPozycja = new Pozycja(0, 0);
+        this.aktualnaPozycja = new Pozycja(60, 60);
         this.stanWlaczenia = false;
         this.nrRejest = "KR 00001";
         this.model = "Testowy";

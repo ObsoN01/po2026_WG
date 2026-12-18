@@ -3,12 +3,17 @@ package agh.po.symulatorgui;
 import agh.po.symulator.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
 import javafx.util.StringConverter;
+
+import java.io.IOException;
 
 public class SamochodController implements SamochodListener {
 
@@ -134,12 +139,12 @@ public class SamochodController implements SamochodListener {
             }
         });
 
-        // Dodawanie nowego samochodu przez okienko
+        // Dodawanie nowego samochodu przez osobne okno (Lab 11, czesc V)
         addCarButton.setOnAction(e -> {
-            Samochod nowy = pokazOknoSamochodu(null);
-            if (nowy != null) {
-                carComboBox.getItems().add(nowy);
-                ustawAktywny(nowy);
+            try {
+                onAddCarButton();
+            } catch (IOException ex) {
+                pokazBlad("Nie można otworzyć okna dodawania samochodu: " + ex.getMessage());
             }
         });
 
@@ -216,6 +221,32 @@ public class SamochodController implements SamochodListener {
         refresh();
     }
 
+    @FXML
+    private void onAddCarButton() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("dodaj-samochod-view.fxml"));
+        Stage stage = new Stage();
+        stage.setScene(new Scene(loader.load()));
+        stage.setTitle("Dodaj nowy samochód");
+        DodajSamochodController ctrl = loader.getController();
+        ctrl.setMainController(this);
+        stage.show();
+    }
+
+    public void dodajSamochod(Samochod nowy) {
+        carComboBox.getItems().add(nowy);
+        carComboBox.getSelectionModel().select(nowy);
+        ustawAktywny(nowy);
+    }
+
+    public boolean nrRejestExists(String nrRejest) {
+        for (Samochod s : carComboBox.getItems()) {
+            if (s.getNrRejest().equals(nrRejest)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private Samochod pokazOknoSamochodu(Samochod edytowany) {
         Dialog<Samochod> dialog = new Dialog<>();
         dialog.setTitle(edytowany == null ? "Nowy samochód" : "Modyfikacja samochodu");
@@ -233,38 +264,37 @@ public class SamochodController implements SamochodListener {
         TextField regField = new TextField(edytowany != null ? edytowany.getNrRejest() : "KR " + String.format("%05d", ++licznikAut));
         TextField maxSpeedField = new TextField(edytowany != null ? String.valueOf(edytowany.getPredkoscMax()) : "240");
 
-        ComboBox<Silnik> silnikBox = new ComboBox<>();
-        silnikBox.getItems().addAll(
-                new Silnik("BMW", "B58TU2", 180.0, 8000.0, 7000, 800),
-                new Silnik("Audi", "V6 TFSI", 190.0, 9000.0, 7500, 800),
-                new Silnik("VW", "1.4 TSI", 130.0, 4500.0, 6000, 750)
-        );
-        silnikBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Silnik s) {
-                return s == null ? "" : s.getProducent() + " " + s.getModel() + " (max " + s.getMaxObroty() + " RPM)";
+        ComboBox<RodzajSilnika> silnikBox = new ComboBox<>();
+        silnikBox.getItems().addAll(RodzajSilnika.values());
+        // Przy edycji dobierz do listy silnik, ktory juz jest zamontowany w samochodzie
+        if (edytowany != null) {
+            Silnik aktualny = edytowany.getSilnik();
+            for (RodzajSilnika rodzaj : RodzajSilnika.values()) {
+                if (rodzaj.pasujeDo(aktualny)) {
+                    silnikBox.getSelectionModel().select(rodzaj);
+                    break;
+                }
             }
-            @Override public Silnik fromString(String s) { return null; }
-        });
-        silnikBox.getSelectionModel().selectFirst();
+        }
+        if (silnikBox.getValue() == null) {
+            silnikBox.getSelectionModel().selectFirst();
+        }
 
-        ComboBox<SkrzyniaBiegow> skrzyniaBox = new ComboBox<>();
-        Sprzeglo s1 = new Sprzeglo("SACHS", "RCS 1/200", 15.0, 800.0);
-        Sprzeglo s2 = new Sprzeglo("LUK", "RepSet", 12.0, 650.0);
-        skrzyniaBox.getItems().addAll(
-                new SkrzyniaBiegow("ZF", "8HP", 85.0, 3500.0, 8, s1,
-                        new double[]{-0.2694, 0.1905, 0.4604, 0.5814, 0.7599, 1.0, 1.2165, 1.5625, 1.85}),
-                new SkrzyniaBiegow("Getrag", "6MT", 70.0, 2800.0, 6, s2,
-                        new double[]{-0.25, 0.20, 0.45, 0.70, 1.0, 1.25, 1.50})
-        );
-        skrzyniaBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(SkrzyniaBiegow sk) {
-                return sk == null ? "" : sk.getProducent() + " " + sk.getModel() + " (" + sk.getIloscBiegow() + " biegów)";
+        ComboBox<RodzajSkrzyni> skrzyniaBox = new ComboBox<>();
+        skrzyniaBox.getItems().addAll(RodzajSkrzyni.values());
+        // Przy edycji dobierz do listy skrzynie, ktora juz jest zamontowana w samochodzie
+        if (edytowany != null) {
+            SkrzyniaBiegow aktualna = edytowany.getSkrzynia();
+            for (RodzajSkrzyni rodzaj : RodzajSkrzyni.values()) {
+                if (rodzaj.pasujeDo(aktualna)) {
+                    skrzyniaBox.getSelectionModel().select(rodzaj);
+                    break;
+                }
             }
-            @Override public SkrzyniaBiegow fromString(String s) { return null; }
-        });
-        skrzyniaBox.getSelectionModel().selectFirst();
+        }
+        if (skrzyniaBox.getValue() == null) {
+            skrzyniaBox.getSelectionModel().selectFirst();
+        }
 
         grid.add(new Label("Model:"), 0, 0);
         grid.add(modelField, 1, 0);
@@ -290,8 +320,8 @@ public class SamochodController implements SamochodListener {
             }
             if (edytowany == null) {
                 return new Samochod(
-                        silnikBox.getValue(),
-                        skrzyniaBox.getValue(),
+                        silnikBox.getValue().utworz(),
+                        skrzyniaBox.getValue().utworz(),
                         new Pozycja(60, 60),
                         regField.getText().trim(),
                         modelField.getText().trim(),
@@ -301,8 +331,8 @@ public class SamochodController implements SamochodListener {
                 edytowany.setModel(modelField.getText().trim());
                 edytowany.setNrRejest(regField.getText().trim());
                 edytowany.setPredkoscMax(vMax);
-                edytowany.setSilnik(silnikBox.getValue());
-                edytowany.setSkrzynia(skrzyniaBox.getValue());
+                edytowany.setSilnik(silnikBox.getValue().utworz());
+                edytowany.setSkrzynia(skrzyniaBox.getValue().utworz());
                 return edytowany;
             }
         });
