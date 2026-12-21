@@ -1,10 +1,5 @@
 package agh.po.symulator;
 
-/**
- * Rodzaj skrzyni biegów dostępny do wyboru przy dodawaniu nowego samochodu.
- * Enum nie trzyma gotowego obiektu SkrzyniaBiegow (skrzynia ma stan - aktualny bieg),
- * tylko tworzy nowy egzemplarz na zyczenie (metoda utworz()).
- */
 public enum RodzajSkrzyni {
     MANUAL_5("Manualna 5-biegowa", "ZF", "5MT", 70.0, 2800.0, 5,
             new double[]{-0.30, 0.35, 0.55, 0.80, 1.00, 1.20},
@@ -48,10 +43,7 @@ public enum RodzajSkrzyni {
         this.sprzegloCena = sprzegloCena;
     }
 
-    /**
-     * Tworzy nowy, niezalezny egzemplarz skrzyni biegow (z wlasnym sprzeglem)
-     * o tych parametrach.
-     */
+
     public SkrzyniaBiegow utworz() {
         Sprzeglo sprzeglo = new Sprzeglo(sprzegloProducent, sprzegloModel,
                 sprzegloWaga, sprzegloCena);

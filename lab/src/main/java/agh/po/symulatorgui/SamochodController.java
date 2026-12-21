@@ -139,7 +139,7 @@ public class SamochodController implements SamochodListener {
             }
         });
 
-        // Dodawanie nowego samochodu przez osobne okno (Lab 11, czesc V)
+
         addCarButton.setOnAction(e -> {
             try {
                 onAddCarButton();
@@ -148,7 +148,7 @@ public class SamochodController implements SamochodListener {
             }
         });
 
-        // Edycja aktualnego samochodu
+
         if (editCarButton != null) {
             editCarButton.setOnAction(e -> {
                 if (aktualnySamochod == null) {
@@ -169,7 +169,7 @@ public class SamochodController implements SamochodListener {
             });
         }
 
-        // Usuwanie samochodu
+
         removeCarButton.setOnAction(e -> {
             if (aktualnySamochod != null) {
                 carComboBox.getItems().remove(aktualnySamochod);
@@ -182,7 +182,7 @@ public class SamochodController implements SamochodListener {
             }
         });
 
-        // Kliknięcie na mapę -> ustawia cel jazdy (samochód jako wątek jedzie sam)
+
         mapPane.setOnMouseClicked(e -> {
             if (aktualnySamochod == null) return;
             if (!aktualnySamochod.isStanWlaczenia()) {
@@ -266,7 +266,7 @@ public class SamochodController implements SamochodListener {
 
         ComboBox<RodzajSilnika> silnikBox = new ComboBox<>();
         silnikBox.getItems().addAll(RodzajSilnika.values());
-        // Przy edycji dobierz do listy silnik, ktory juz jest zamontowany w samochodzie
+
         if (edytowany != null) {
             Silnik aktualny = edytowany.getSilnik();
             for (RodzajSilnika rodzaj : RodzajSilnika.values()) {
@@ -282,7 +282,7 @@ public class SamochodController implements SamochodListener {
 
         ComboBox<RodzajSkrzyni> skrzyniaBox = new ComboBox<>();
         skrzyniaBox.getItems().addAll(RodzajSkrzyni.values());
-        // Przy edycji dobierz do listy skrzynie, ktora juz jest zamontowana w samochodzie
+
         if (edytowany != null) {
             SkrzyniaBiegow aktualna = edytowany.getSkrzynia();
             for (RodzajSkrzyni rodzaj : RodzajSkrzyni.values()) {

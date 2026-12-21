@@ -19,7 +19,7 @@ public class Samochod extends Thread {
 
     public Samochod() {
         Sprzeglo sprzeglo = new Sprzeglo("SACHS", "RCS 1/200", 15.0, 800.0);
-        // indeks 0: wsteczny (-1), indeksy 1..8: biegi 1..8
+
         double[] przelozenia = {-0.2694, 0.1905, 0.4604, 0.5814, 0.7599, 1.0, 1.2165, 1.5625, 1.85};
         this.skrzynia = new SkrzyniaBiegow("ZF", "8HP", 85.0, 3500.0, 8, sprzeglo, przelozenia);
         this.silnik = new Silnik("BMW", "B58TU2", 180.0, 8000.0, 7000, 800);

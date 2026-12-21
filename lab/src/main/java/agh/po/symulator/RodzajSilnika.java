@@ -1,10 +1,6 @@
 package agh.po.symulator;
 
-/**
- * Rodzaj silnika dostępny do wyboru przy dodawaniu nowego samochodu.
- * Enum nie trzyma gotowego obiektu Silnik (silnik ma stan - obroty),
- * tylko tworzy nowy egzemplarz na zyczenie (metoda utworz()).
- */
+
 public enum RodzajSilnika {
     BMW_B58TU2("BMW", "B58TU2", 180.0, 8000.0, 7000, 800),
     TOYOTA_G16E_GTS("Toyota", "G16E-GTS", 109.0, 18000.0, 7200, 800),
@@ -27,9 +23,6 @@ public enum RodzajSilnika {
         this.minObroty = minObroty;
     }
 
-    /**
-     * Tworzy nowy, niezalezny egzemplarz silnika o tych parametrach.
-     */
     public Silnik utworz() {
         return new Silnik(producent, model, waga, cena, maxObroty, minObroty);
     }

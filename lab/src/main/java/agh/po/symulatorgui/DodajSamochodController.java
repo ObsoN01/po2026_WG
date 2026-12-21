@@ -62,7 +62,7 @@ public class DodajSamochodController {
             return;
         }
 
-        // Silnik i skrzynia pobieramy z enumów - kazdy samochod dostaje wlasne egzemplarze
+
         Silnik silnik = engineComboBox.getValue().utworz();
         SkrzyniaBiegow skrzynia = gearboxComboBox.getValue().utworz();
 
